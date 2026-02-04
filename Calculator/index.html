@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Interactive Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --text-color: #334155;
+            --accent-color: #6366f1;
+            --btn-basic: rgba(255, 255, 255, 0.9);
+        }
+
+        .theme-dark {
+            --bg-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --text-color: #f1f5f9;
+            --accent-color: #818cf8;
+            --btn-basic: rgba(51, 65, 85, 0.9);
+        }
+
+        .theme-retro {
+            --bg-gradient: linear-gradient(135deg, #22c55e 0%, #166534 100%);
+            --glass-bg: rgba(200, 200, 200, 0.9);
+            --text-color: #000;
+            --accent-color: #e11d48;
+            --btn-basic: #d1d5db;
+            font-family: 'Press+Start+2P', cursive !important;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+        .btn:hover { transform: translateY(-3px) scale(1.02); }
+        .btn:active { transform: translateY(1px) scale(0.95); }
+
+        @keyframes jackpot {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(2deg); background: #fde047; }
+        }
+        .jackpot-active { animation: jackpot 0.3s ease infinite; }
+
+        .emoji-float {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+        @keyframes floatUp {
+            from { transform: translateY(0) scale(1); opacity: 1; }
+            to { transform: translateY(-100px) scale(1.5); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="basic-mode">
+
+    <div id="calc-container" class="calculator-container glass p-7 rounded-[2.5rem] relative">
+        <!-- Theme & Share -->
+        <div class="flex justify-between mb-4">
+            <div class="flex gap-2 bg-black/5 p-1 rounded-xl">
+                <button onclick="changeTheme('light')" class="w-6 h-6 rounded-full bg-white border"></button>
+                <button onclick="changeTheme('dark')" class="w-6 h-6 rounded-full bg-slate-800 border"></button>
+                <button onclick="changeTheme('retro')" class="w-6 h-6 rounded-full bg-green-500 border"></button>
+            </div>
+            <button onclick="shareResult()" class="text-xs font-medium opacity-60 hover:opacity-100 flex items-center gap-1">
+                <span>공유</span> 🔗
+            </button>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="flex bg-black/5 p-1 rounded-2xl mb-8 w-fit mx-auto text-xs font-semibold opacity-70">
+            <button onclick="setMode('basic')" id="btn-basic" class="px-5 py-1.5 rounded-xl transition-all bg-white shadow-sm text-indigo-600">기본</button>
+            <button onclick="setMode('scientific')" id="btn-sci" class="px-5 py-1.5 rounded-xl transition-all">공학용</button>
+        </div>
+
+        <!-- Display Area -->
+        <div class="mb-8 px-4 relative">
+            <div id="emoji-reaction" class="absolute -top-6 right-4 text-2xl transition-all duration-300"></div>
+            <div id="history" class="text-right text-sm opacity-40 h-6 mb-1 overflow-hidden"></div>
+            <input type="text" id="display" readonly 
+                   class="w-full bg-transparent text-right text-5xl font-light outline-none tracking-tight" 
+                   style="color: inherit;" value="0">
+        </div>
+
+        <div class="flex gap-5">
+            <!-- Scientific Keys -->
+            <div id="sci-keys" class="hidden grid-cols-3 gap-3 w-64">
+                <button onclick="press('Math.sin(')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">sin</button>
+                <button onclick="press('Math.cos(')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">cos</button>
+                <button onclick="press('Math.tan(')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">tan</button>
+                <button onclick="press('Math.sqrt(')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">√</button>
+                <button onclick="press('Math.PI')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">π</button>
+                <button onclick="press('**')" class="btn bg-indigo-500/10 text-indigo-500 p-4 rounded-2xl text-xs font-bold">^</button>
+            </div>
+
+            <!-- Basic Keys -->
+            <div class="grid grid-cols-4 gap-3 flex-1">
+                <button onclick="clearDisplay()" class="btn col-span-2 bg-rose-500/10 text-rose-500 p-4 rounded-2xl font-bold">AC</button>
+                <button onclick="deleteLast()" class="btn bg-slate-500/10 p-4 rounded-2xl font-bold">DEL</button>
+                <button onclick="pressOperator('/')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">÷</button>
+
+                <button onclick="pressNumber('7')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">7</button>
+                <button onclick="pressNumber('8')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">8</button>
+                <button onclick="pressNumber('9')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">9</button>
+                <button onclick="pressOperator('*')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">×</button>
+
+                <button onclick="pressNumber('4')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">4</button>
+                <button onclick="pressNumber('5')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">5</button>
+                <button onclick="pressNumber('6')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">6</button>
+                <button onclick="pressOperator('-')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">-</button>
+
+                <button onclick="pressNumber('1')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">1</button>
+                <button onclick="pressNumber('2')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">2</button>
+                <button onclick="pressNumber('3')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">3</button>
+                <button onclick="pressOperator('+')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">+</button>
+
+                <button onclick="pressNumber('0')" class="btn col-span-2 bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">0</button>
+                <button onclick="pressNumber('.')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">.</button>
+                <button onclick="calculate()" class="btn bg-indigo-500 text-white p-4 rounded-2xl shadow-lg font-bold">=</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+        const container = document.getElementById('calc-container');
+        const emojiReaction = document.getElementById('emoji-reaction');
+        let currentInput = '0';
+        let shouldReset = false;
+
+        // --- Sound Effect ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playClickSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // --- Core Functions ---
+        function pressNumber(num) {
+            playClickSound();
+            if (currentInput === '0' || shouldReset) {
+                currentInput = num;
+                shouldReset = false;
+            } else {
+                currentInput += num;
+            }
+            updateDisplay();
+        }
+
+        function press(val) {
+            playClickSound();
+            if (shouldReset) shouldReset = false;
+            currentInput += val;
+            updateDisplay();
+        }
+
+        function pressOperator(op) {
+            playClickSound();
+            const last = currentInput.slice(-1);
+            if (['+', '-', '*', '/'].includes(last)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            playClickSound();
+            try {
+                let result = eval(currentInput);
+                history.innerText = updateDisplayLabel(currentInput) + ' =';
+                currentInput = Number.isInteger(result) ? result.toString() : result.toFixed(4).replace(/\.?0+$/, "");
+                
+                checkEffects(currentInput);
+                shouldReset = true;
+                updateDisplay();
+            } catch {
+                currentInput = 'Error';
+                updateDisplay();
+                setTimeout(clearDisplay, 1000);
+            }
+        }
+
+        function checkEffects(res) {
+            const val = parseFloat(res);
+            // Jackpot!
+            if (res === "777") {
+                container.classList.add('jackpot-active');
+                spawnEmojis('💰');
+                setTimeout(() => container.classList.remove('jackpot-active'), 2000);
+            }
+            // Emoji reaction
+            if (val > 1000000) emojiReaction.innerText = '😲';
+            else if (val < 0) emojiReaction.innerText = '🥶';
+            else if (val === 0) emojiReaction.innerText = '🧊';
+            else if (val === 69 || val === 420) emojiReaction.innerText = '😏';
+            else emojiReaction.innerText = '✨';
+            
+            setTimeout(() => emojiReaction.innerText = '', 2000);
+        }
+
+        function spawnEmojis(emoji) {
+            for(let i=0; i<15; i++) {
+                const el = document.createElement('div');
+                el.innerText = emoji;
+                el.className = 'emoji-float';
+                el.style.left = Math.random() * 100 + '%';
+                el.style.top = Math.random() * 100 + '%';
+                container.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            history.innerText = '';
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            currentInput = currentInput.length > 1 ? currentInput.slice(0, -1) : '0';
+            updateDisplay();
+        }
+
+        function updateDisplayLabel(input) {
+            return input.replace(/Math\./g, '').replace(/\*\*/g, '^').replace(/\*/g, '×').replace(/\//g, '÷');
+        }
+
+        function updateDisplay() {
+            display.value = updateDisplayLabel(currentInput);
+        }
+
+        // --- UI Interactions ---
+        function setMode(mode) {
+            const isSci = mode === 'scientific';
+            document.getElementById('sci-keys').style.display = isSci ? 'grid' : 'none';
+            container.style.width = isSci ? '600px' : '340px';
+            document.getElementById('btn-basic').className = isSci ? 'px-5 py-1.5 rounded-xl transition-all' : 'px-5 py-1.5 rounded-xl transition-all bg-white shadow-sm text-indigo-600';
+            document.getElementById('btn-sci').className = isSci ? 'px-5 py-1.5 rounded-xl transition-all bg-white shadow-sm text-indigo-600' : 'px-5 py-1.5 rounded-xl transition-all';
+        }
+
+        function changeTheme(theme) {
+            document.body.className = theme === 'light' ? '' : 'theme-' + theme;
+        }
+
+        function shareResult() {
+            const text = `계산 결과: ${display.value} (Powered by Fun Calc)`;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('결과가 클립보드에 복사되었습니다! 🚀');
+            });
+        }
+    </script>
+</body>
+</html>
