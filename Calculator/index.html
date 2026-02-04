@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fun Interactive Calculator</title>
+    <title>Pro Glass Calculator ✨</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
     <style>
         :root {
             --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
@@ -55,6 +57,10 @@
         .btn {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
         .btn:hover { transform: translateY(-3px) scale(1.02); }
         .btn:active { transform: translateY(1px) scale(0.95); }
@@ -79,28 +85,41 @@
 <body class="basic-mode">
 
     <div id="calc-container" class="calculator-container glass p-7 rounded-[2.5rem] relative">
-        <!-- Theme & Share -->
-        <div class="flex justify-between mb-4">
-            <div class="flex gap-2 bg-black/5 p-1 rounded-xl">
-                <button onclick="changeTheme('light')" class="w-6 h-6 rounded-full bg-white border"></button>
-                <button onclick="changeTheme('dark')" class="w-6 h-6 rounded-full bg-slate-800 border"></button>
-                <button onclick="changeTheme('retro')" class="w-6 h-6 rounded-full bg-green-500 border"></button>
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-2 opacity-60">
+                <i data-lucide="calculator" class="w-5 h-5"></i>
+                <span class="text-xs font-semibold uppercase tracking-widest">Smart Calc</span>
             </div>
-            <button onclick="shareResult()" class="text-xs font-medium opacity-60 hover:opacity-100 flex items-center gap-1">
-                <span>공유</span> 🔗
-            </button>
+            <div class="flex items-center gap-4">
+                <button onclick="shareResult()" class="text-xs font-medium opacity-60 hover:opacity-100 flex items-center gap-1.5 transition-opacity">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                    <span>공유</span>
+                </button>
+                <div class="flex gap-1.5 bg-black/5 p-1 rounded-full">
+                    <button onclick="changeTheme('light')" class="w-4 h-4 rounded-full bg-white border border-black/10 shadow-sm"></button>
+                    <button onclick="changeTheme('dark')" class="w-4 h-4 rounded-full bg-slate-800 border border-white/10 shadow-sm"></button>
+                    <button onclick="changeTheme('retro')" class="w-4 h-4 rounded-full bg-green-500 border border-black/10 shadow-sm"></button>
+                </div>
+            </div>
         </div>
 
         <!-- Mode Switcher -->
-        <div class="flex bg-black/5 p-1 rounded-2xl mb-8 w-fit mx-auto text-xs font-semibold opacity-70">
-            <button onclick="setMode('basic')" id="btn-basic" class="px-5 py-1.5 rounded-xl transition-all bg-white shadow-sm text-indigo-600">기본</button>
-            <button onclick="setMode('scientific')" id="btn-sci" class="px-5 py-1.5 rounded-xl transition-all">공학용</button>
+        <div class="flex bg-black/5 p-1 rounded-2xl mb-8 w-fit mx-auto text-xs font-bold opacity-80">
+            <button onclick="setMode('basic')" id="btn-basic" class="flex items-center gap-2 px-6 py-2 rounded-xl transition-all bg-white shadow-sm text-indigo-600">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                기본
+            </button>
+            <button onclick="setMode('scientific')" id="btn-sci" class="flex items-center gap-2 px-6 py-2 rounded-xl transition-all">
+                <i data-lucide="variable" class="w-3.5 h-3.5"></i>
+                공학용
+            </button>
         </div>
 
         <!-- Display Area -->
         <div class="mb-8 px-4 relative">
             <div id="emoji-reaction" class="absolute -top-6 right-4 text-2xl transition-all duration-300"></div>
-            <div id="history" class="text-right text-sm opacity-40 h-6 mb-1 overflow-hidden"></div>
+            <div id="history" class="text-right text-sm opacity-40 h-6 mb-1 overflow-hidden font-medium"></div>
             <input type="text" id="display" readonly 
                    class="w-full bg-transparent text-right text-5xl font-light outline-none tracking-tight" 
                    style="color: inherit;" value="0">
@@ -119,33 +138,43 @@
 
             <!-- Basic Keys -->
             <div class="grid grid-cols-4 gap-3 flex-1">
-                <button onclick="clearDisplay()" class="btn col-span-2 bg-rose-500/10 text-rose-500 p-4 rounded-2xl font-bold">AC</button>
-                <button onclick="deleteLast()" class="btn bg-slate-500/10 p-4 rounded-2xl font-bold">DEL</button>
-                <button onclick="pressOperator('/')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">÷</button>
+                <button onclick="clearDisplay()" class="btn col-span-2 bg-rose-500/10 text-rose-500 p-4 rounded-2xl font-bold">
+                    <i data-lucide="refresh-ccw" class="w-4 h-4"></i>
+                    AC
+                </button>
+                <button onclick="deleteLast()" class="btn bg-slate-500/10 p-4 rounded-2xl font-bold text-slate-500">
+                    <i data-lucide="delete" class="w-5 h-5"></i>
+                </button>
+                <button onclick="pressOperator('/')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold text-xl">÷</button>
 
-                <button onclick="pressNumber('7')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">7</button>
-                <button onclick="pressNumber('8')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">8</button>
-                <button onclick="pressNumber('9')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">9</button>
-                <button onclick="pressOperator('*')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">×</button>
+                <button onclick="pressNumber('7')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">7</button>
+                <button onclick="pressNumber('8')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">8</button>
+                <button onclick="pressNumber('9')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">9</button>
+                <button onclick="pressOperator('*')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold text-xl">×</button>
 
-                <button onclick="pressNumber('4')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">4</button>
-                <button onclick="pressNumber('5')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">5</button>
-                <button onclick="pressNumber('6')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">6</button>
-                <button onclick="pressOperator('-')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">-</button>
+                <button onclick="pressNumber('4')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">4</button>
+                <button onclick="pressNumber('5')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">5</button>
+                <button onclick="pressNumber('6')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">6</button>
+                <button onclick="pressOperator('-')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold text-xl">-</button>
 
-                <button onclick="pressNumber('1')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">1</button>
-                <button onclick="pressNumber('2')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">2</button>
-                <button onclick="pressNumber('3')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">3</button>
-                <button onclick="pressOperator('+')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold">+</button>
+                <button onclick="pressNumber('1')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">1</button>
+                <button onclick="pressNumber('2')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">2</button>
+                <button onclick="pressNumber('3')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">3</button>
+                <button onclick="pressOperator('+')" class="btn bg-indigo-500/20 text-indigo-600 p-4 rounded-2xl font-bold text-xl">+</button>
 
-                <button onclick="pressNumber('0')" class="btn col-span-2 bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">0</button>
-                <button onclick="pressNumber('.')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold">.</button>
-                <button onclick="calculate()" class="btn bg-indigo-500 text-white p-4 rounded-2xl shadow-lg font-bold">=</button>
+                <button onclick="pressNumber('0')" class="btn col-span-2 bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">0</button>
+                <button onclick="pressNumber('.')" class="btn bg-[var(--btn-basic)] p-4 rounded-2xl shadow-sm font-semibold text-lg">.</button>
+                <button onclick="calculate()" class="btn bg-indigo-500 text-white p-4 rounded-2xl shadow-lg font-bold text-xl">
+                    <i data-lucide="equal" class="w-6 h-6"></i>
+                </button>
             </div>
         </div>
     </div>
 
     <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
         const display = document.getElementById('display');
         const history = document.getElementById('history');
         const container = document.getElementById('calc-container');
