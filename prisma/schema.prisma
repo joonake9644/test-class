@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SurveyCategory {
+  VOTING
+  SURVEY
+  SATISFACTION
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  password      String
+  name          String
+  schoolId      String     @unique // 학번 또는 사번
+  role          Role       @default(STUDENT)
+  status        UserStatus @default(PENDING)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  surveys       Survey[]   @relation("CreatedSurveys")
+  responses     Response[]
+}
+
+model Survey {
+  id          String         @id @default(cuid())
+  title       String
+  description String?
+  category    SurveyCategory @default(SURVEY)
+  isPublic    Boolean        @default(true)
+  creatorId   String
+  creator     User           @relation("CreatedSurveys", fields: [creatorId], references: [id])
+  questions   Question[]
+  responses   Response[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Question {
+  id          String   @id @default(cuid())
+  surveyId    String
+  survey      Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  text        String
+  type        String   // MULTIPLE_CHOICE, TEXT, SCALE (척도형)
+  options     Json?    // 객관식 선택지 또는 척도 범위
+  order       Int
+  answers     Answer[]
+}
+
+model Response {
+  id          String   @id @default(cuid())
+  surveyId    String
+  survey      Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  answers     Answer[]
+  createdAt   DateTime @default(now())
+}
+
+model Answer {
+  id          String   @id @default(cuid())
+  responseId  String
+  response    Response @relation(fields: [responseId], references: [id], onDelete: Cascade)
+  questionId  String
+  question    Question @relation(fields: [questionId], references: [id])
+  value       String   // 답변 내용 (JSON으로 저장하거나 텍스트로 저장)
+}
